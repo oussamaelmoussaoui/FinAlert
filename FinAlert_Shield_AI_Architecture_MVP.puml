@@ -1,0 +1,129 @@
+@startuml
+title FinAlert Shield AI - Architecture MVP
+
+skinparam backgroundColor #FFFFFF
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Dirigeant PME" as Owner
+
+package "Frontend MVP - Next.js" {
+  component "Upload Excel/CSV" as FEUpload
+  component "Dashboard MVP" as FEDashboard
+  component "Cash Flow Chart" as FECash
+  component "Client Risk Table" as FERisk
+  component "Scenario Simulator" as FEScenario
+  component "Email Preview" as FEEmail
+  component "Mini Report Preview" as FEReport
+  component "Privacy Demo" as FEPrivacy
+}
+
+package "Backend MVP - FastAPI" {
+  component "API Gateway" as API
+  component "Import Service" as Import
+  component "Dashboard Service" as DashboardService
+  component "Cash Flow Service" as CashService
+  component "Client Risk Service" as RiskService
+  component "Scenario Service" as ScenarioService
+  component "Email Service" as EmailService
+  component "Report Service" as ReportService
+}
+
+package "Financial Engine MVP" {
+  component "Cash Flow Engine" as CashEngine
+  component "Risk Engine" as RiskEngine
+  component "Scenario Engine" as ScenarioEngine
+}
+
+package "AI Agents MVP - 5 Agents" {
+  component "Data & Privacy Agent" as DataPrivacy
+  component "Cash Flow Forecasting Agent" as ForecastAgent
+  component "Risk Scoring Agent" as RiskAgent
+  component "Scenario & Decision Agent" as ScenarioAgent
+  component "Communication & Report Agent" as CommunicationAgent
+}
+
+package "LLM Layer MVP" {
+  component "LLM Service" as LLM
+  component "Prompt Templates" as Prompts
+}
+
+database "SQLite / PostgreSQL" as DB
+database "Local File Storage" as Storage
+database "Audit Logs" as Audit
+
+Owner --> FEUpload
+Owner --> FEDashboard
+Owner --> FECash
+Owner --> FERisk
+Owner --> FEScenario
+Owner --> FEEmail
+Owner --> FEReport
+Owner --> FEPrivacy
+
+FEUpload --> API
+FEDashboard --> API
+FECash --> API
+FERisk --> API
+FEScenario --> API
+FEEmail --> API
+FEReport --> API
+FEPrivacy --> API
+
+API --> Import
+API --> DashboardService
+API --> CashService
+API --> RiskService
+API --> ScenarioService
+API --> EmailService
+API --> ReportService
+
+Import --> DataPrivacy
+DataPrivacy --> DB
+DataPrivacy --> Storage
+
+CashService --> CashEngine
+RiskService --> RiskEngine
+ScenarioService --> ScenarioEngine
+
+CashEngine --> ForecastAgent
+RiskEngine --> RiskAgent
+ScenarioEngine --> ScenarioAgent
+
+ScenarioAgent --> CashEngine
+ScenarioAgent --> RiskAgent
+
+EmailService --> CommunicationAgent
+ReportService --> CommunicationAgent
+CommunicationAgent --> DataPrivacy
+DataPrivacy --> LLM
+CommunicationAgent --> LLM
+LLM --> Prompts
+
+EmailService --> FEEmail
+ReportService --> FEReport
+EmailService --> Audit
+ReportService --> Audit
+ScenarioService --> Audit
+
+note right of DataPrivacy
+MVP privacy:
+- anonymise clients
+- masks ICE/RIB
+- sends reduced context to LLM
+end note
+
+note bottom of CashEngine
+MVP rule:
+cash calculations are deterministic.
+LLM only explains.
+end note
+
+note bottom of FEEmail
+Human-in-the-loop:
+email generated but not sent
+without validation.
+end note
+
+@enduml

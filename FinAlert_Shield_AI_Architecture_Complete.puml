@@ -1,0 +1,180 @@
+@startuml
+title FinAlert Shield AI - Architecture Complete
+
+skinparam backgroundColor #FFFFFF
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Dirigeant PME" as Owner
+actor "Responsable Finance" as Finance
+actor "Banque / Partenaire" as Bank
+
+package "Frontend - Next.js / React" {
+  component "Dashboard" as FEDashboard
+  component "Import UI" as FEImport
+  component "Cash Flow View" as FECash
+  component "P&L View" as FEPnl
+  component "Scenario Simulator" as FEScenario
+  component "Clients & Suppliers" as FEClients
+  component "Projects & Milestones" as FEProjects
+  component "Reports" as FEReports
+  component "Email Validation" as FEEmails
+  component "AI CFO Assistant" as FEAssistant
+}
+
+package "Backend - FastAPI" {
+  component "API Gateway" as API
+  component "Auth Module" as Auth
+  component "Import Module" as Import
+  component "Financial Data Module" as FinancialData
+  component "Clients Module" as Clients
+  component "Suppliers Module" as Suppliers
+  component "Projects Module" as Projects
+  component "Cash Flow Module" as Cashflow
+  component "P&L Module" as Pnl
+  component "Scenarios Module" as Scenarios
+  component "Reports Module" as Reports
+  component "Emails Module" as Emails
+  component "Notifications Module" as Notifications
+  component "Assistant Module" as Assistant
+}
+
+package "Financial Engine" {
+  component "Cash Flow Engine" as CashEngine
+  component "P&L Engine" as PnlEngine
+  component "Margin Engine" as MarginEngine
+  component "BFR Engine" as BFREngine
+  component "KPI Engine" as KPIEngine
+}
+
+package "AI Agents Layer - 7 Agents" {
+  component "Data & Privacy Agent" as DataPrivacy
+  component "Cash Flow Forecasting Agent" as ForecastAgent
+  component "Profitability & P&L Agent" as ProfitAgent
+  component "Risk Scoring Agent" as RiskAgent
+  component "Scenario & Decision Agent" as ScenarioAgent
+  component "Communication & Report Agent" as CommunicationAgent
+  component "Business Planning Agent" as BusinessAgent
+  component "AI Orchestrator" as Orchestrator
+}
+
+package "LLM / RAG Layer" {
+  component "Local LLM" as LocalLLM
+  component "Cloud LLM Optional" as CloudLLM
+  component "Private RAG" as RAG
+  database "Vector DB" as VectorDB
+}
+
+database "PostgreSQL" as DB
+database "Redis" as Redis
+database "Object Storage" as Storage
+database "Audit Logs" as Audit
+
+package "External Services" {
+  component "Email Provider" as MailProvider
+  component "SMS / WhatsApp Provider" as Messaging
+  component "Exchange Rates API" as ExchangeAPI
+  component "Public Financial Data" as PublicData
+}
+
+Owner --> FEDashboard
+Owner --> FEImport
+Owner --> FECash
+Owner --> FEScenario
+Owner --> FEEmails
+Owner --> FEAssistant
+Finance --> FEPnl
+Finance --> FEReports
+Bank --> FEReports
+
+FEDashboard --> API
+FEImport --> API
+FECash --> API
+FEPnl --> API
+FEScenario --> API
+FEClients --> API
+FEProjects --> API
+FEReports --> API
+FEEmails --> API
+FEAssistant --> API
+
+API --> Auth
+API --> Import
+API --> FinancialData
+API --> Clients
+API --> Suppliers
+API --> Projects
+API --> Cashflow
+API --> Pnl
+API --> Scenarios
+API --> Reports
+API --> Emails
+API --> Notifications
+API --> Assistant
+
+Import --> DataPrivacy
+DataPrivacy --> DB
+DataPrivacy --> Storage
+
+Cashflow --> CashEngine
+Pnl --> PnlEngine
+CashEngine --> ForecastAgent
+PnlEngine --> ProfitAgent
+MarginEngine --> ProfitAgent
+BFREngine --> ForecastAgent
+KPIEngine --> RiskAgent
+
+Clients --> RiskAgent
+Suppliers --> RiskAgent
+Projects --> BusinessAgent
+Scenarios --> ScenarioAgent
+
+ForecastAgent --> Orchestrator
+ProfitAgent --> Orchestrator
+RiskAgent --> Orchestrator
+ScenarioAgent --> Orchestrator
+CommunicationAgent --> Orchestrator
+BusinessAgent --> Orchestrator
+
+Orchestrator --> DataPrivacy
+DataPrivacy --> LocalLLM
+DataPrivacy --> CloudLLM
+Orchestrator --> RAG
+RAG --> VectorDB
+
+Reports --> CommunicationAgent
+CommunicationAgent --> Storage
+Emails --> CommunicationAgent
+FEEmails --> MailProvider
+Notifications --> Redis
+Notifications --> Messaging
+
+Auth --> DB
+FinancialData --> DB
+Cashflow --> DB
+Pnl --> DB
+Scenarios --> DB
+Assistant --> DB
+
+API --> Audit
+Emails --> Audit
+Reports --> Audit
+
+ExchangeAPI --> ForecastAgent
+PublicData --> RiskAgent
+
+note right of DataPrivacy
+Privacy-first:
+- anonymisation
+- masquage RIB/ICE
+- minimum data to LLM
+end note
+
+note bottom of CashEngine
+Les calculs financiers critiques
+sont faits par le moteur financier,
+pas par le LLM.
+end note
+
+@enduml
